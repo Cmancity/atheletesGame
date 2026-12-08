@@ -1,0 +1,55 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+}
+
+.title {
+  font-size: 2.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.subtitle {
+  color: #888;
+  margin-bottom: 2rem;
+}
+
+.startButton {
+  margin-top: 0.5rem;
+  padding: 0.85rem 2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 10px;
+  border: none;
+  background: #2d7dff;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.startButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.startButton:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+.links {
+  margin-top: 1.5rem;
+}
+
+.links a {
+  color: #2d7dff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}

@@ -1,0 +1,37 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Athlete {
+  id             Int     @id @default(autoincrement())
+  name           String
+  normalizedName String
+  sport          String
+  isActive       Boolean
+  team           String?
+
+  @@unique([sport, normalizedName])
+  @@index([sport, isActive])
+}
+
+model LeaderboardEntry {
+  id         Int      @id @default(autoincrement())
+  playerName String
+  elapsedMs  Int
+  mode       String
+  sports     String
+  configKey  String
+  createdAt  DateTime @default(now())
+
+  @@index([configKey, elapsedMs])
+}

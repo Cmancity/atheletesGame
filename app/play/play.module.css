@@ -1,0 +1,128 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.timer {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.timerStopped {
+  color: #2d7dff;
+}
+
+.progress {
+  color: #888;
+  font-size: 1.1rem;
+}
+
+.config {
+  color: #666;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 0.75rem;
+}
+
+.input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  border: 2px solid #444;
+  background: transparent;
+  color: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #2d7dff;
+}
+
+.submitButton {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 10px;
+  border: none;
+  background: #2d7dff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.feedback {
+  min-height: 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.feedbackError {
+  color: #ff5c5c;
+}
+
+.feedbackOk {
+  color: #3ecf8e;
+}
+
+.list {
+  width: 100%;
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.listItem {
+  background: rgba(128, 128, 128, 0.12);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.endCard {
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.endTitle {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.nameForm {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.leaderboardLink {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #2d7dff;
+  text-decoration: none;
+}
