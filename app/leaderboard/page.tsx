@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { SportModeSelector } from "@/components/SportModeSelector";
-import { sortSports, type Mode } from "@/lib/constants";
+import { SportStatusSelector } from "@/components/SportStatusSelector";
+import { sortSports, type Status } from "@/lib/constants";
 import { formatElapsed } from "@/lib/useGameTimer";
 import styles from "./leaderboard.module.css";
 
@@ -23,7 +23,7 @@ function LeaderboardView() {
   const [sports, setSports] = useState<string[]>(
     sortSports((searchParams.get("sports") ?? "NFL").split(",").filter(Boolean))
   );
-  const [mode, setMode] = useState<Mode>((searchParams.get("mode") as Mode) ?? "current");
+  const [status, setStatus] = useState<Status>((searchParams.get("status") as Status) ?? "active");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,22 +33,28 @@ function LeaderboardView() {
       return;
     }
     setLoading(true);
-    const params = new URLSearchParams({ sports: sports.join(","), mode });
+    const params = new URLSearchParams({ sports: sports.join(","), status });
     fetch(`/api/leaderboard?${params.toString()}`)
       .then((res) => res.json())
       .then((data) => setEntries(data.entries ?? []))
       .finally(() => setLoading(false));
-  }, [sports, mode]);
+  }, [sports, status]);
 
   return (
     <div className={styles.page}>
       <div className={styles.card}>
+        <div className={styles.topBar}>
+          <Link className={styles.homeLink} href="/">
+            ⌂ Home
+          </Link>
+        </div>
+
         <h1 className={styles.title}>Leaderboard</h1>
-        <SportModeSelector
+        <SportStatusSelector
           selectedSports={sports}
           onSportsChange={setSports}
-          mode={mode}
-          onModeChange={setMode}
+          status={status}
+          onStatusChange={setStatus}
         />
 
         {loading ? (
@@ -75,12 +81,6 @@ function LeaderboardView() {
             </tbody>
           </table>
         )}
-
-        <div>
-          <Link className={styles.backLink} href="/">
-            ← Back to Start
-          </Link>
-        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 .group {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
@@ -16,6 +17,7 @@
 .sportGrid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
 }
 

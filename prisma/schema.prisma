@@ -28,7 +28,7 @@ model LeaderboardEntry {
   id         Int      @id @default(autoincrement())
   playerName String
   elapsedMs  Int
-  mode       String
+  status     String
   sports     String
   configKey  String
   createdAt  DateTime @default(now())

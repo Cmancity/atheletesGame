@@ -1,16 +1,16 @@
 "use client";
 
-import { SPORTS, type Mode } from "@/lib/constants";
-import styles from "./SportModeSelector.module.css";
+import { SPORTS, type Status } from "@/lib/constants";
+import styles from "./SportStatusSelector.module.css";
 
 type Props = {
   selectedSports: string[];
   onSportsChange: (sports: string[]) => void;
-  mode: Mode;
-  onModeChange: (mode: Mode) => void;
+  status: Status;
+  onStatusChange: (status: Status) => void;
 };
 
-export function SportModeSelector({ selectedSports, onSportsChange, mode, onModeChange }: Props) {
+export function SportStatusSelector({ selectedSports, onSportsChange, status, onStatusChange }: Props) {
   function toggleSport(sport: string) {
     if (selectedSports.includes(sport)) {
       onSportsChange(selectedSports.filter((s) => s !== sport));
@@ -38,14 +38,15 @@ export function SportModeSelector({ selectedSports, onSportsChange, mode, onMode
         </div>
       </div>
       <div className={styles.group}>
-        <span className={styles.label}>Mode</span>
+        <span className={styles.label}>Status</span>
         <select
           className={styles.select}
-          value={mode}
-          onChange={(e) => onModeChange(e.target.value as Mode)}
+          value={status}
+          onChange={(e) => onStatusChange(e.target.value as Status)}
         >
-          <option value="current">Current</option>
-          <option value="alltime">All Time</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="any">Any Status</option>
         </select>
       </div>
     </div>

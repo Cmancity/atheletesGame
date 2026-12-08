@@ -3,11 +3,17 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Link from "next/link";
-import { GAME_TARGET, sortSports, type Mode } from "@/lib/constants";
+import { GAME_TARGET, sortSports, type Status } from "@/lib/constants";
 import { useGameTimer, formatElapsed } from "@/lib/useGameTimer";
 import styles from "./play.module.css";
 
 type Feedback = { kind: "ok" | "error"; message: string } | null;
+
+const STATUS_LABEL: Record<Status, string> = {
+  active: "Active",
+  inactive: "Inactive",
+  any: "Any Status",
+};
 
 export default function PlayPage() {
   return (
@@ -20,7 +26,7 @@ export default function PlayPage() {
 function PlayGame() {
   const searchParams = useSearchParams();
   const sports = sortSports((searchParams.get("sports") ?? "").split(",").filter(Boolean));
-  const mode = (searchParams.get("mode") as Mode) ?? "current";
+  const status = (searchParams.get("status") as Status) ?? "active";
 
   const { elapsedMs, running, stop } = useGameTimer();
   const [accepted, setAccepted] = useState<string[]>([]);
@@ -41,7 +47,7 @@ function PlayGame() {
       const res = await fetch("/api/game/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, sports, mode, alreadyAccepted: accepted }),
+        body: JSON.stringify({ name, sports, status, alreadyAccepted: accepted }),
       });
       const data = await res.json();
 
@@ -66,14 +72,20 @@ function PlayGame() {
   }
 
   if (done) {
-    return <EndScreen elapsedMs={elapsedMs} sports={sports} mode={mode} />;
+    return <EndScreen elapsedMs={elapsedMs} sports={sports} status={status} />;
   }
 
   return (
     <div className={styles.page}>
+      <div className={styles.topBar}>
+        <Link className={styles.homeLink} href="/">
+          ⌂ Home
+        </Link>
+      </div>
+
       <div className={styles.header}>
         <span className={styles.config}>
-          {sports.join(" + ")} · {mode === "current" ? "Current" : "All Time"}
+          {sports.join(" + ")} · {STATUS_LABEL[status]}
         </span>
         <div className={styles.timer}>{formatElapsed(elapsedMs)}</div>
         <div className={styles.progress}>
@@ -117,7 +129,7 @@ function PlayGame() {
   );
 }
 
-function EndScreen({ elapsedMs, sports, mode }: { elapsedMs: number; sports: string[]; mode: Mode }) {
+function EndScreen({ elapsedMs, sports, status }: { elapsedMs: number; sports: string[]; status: Status }) {
   const [playerName, setPlayerName] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -131,7 +143,7 @@ function EndScreen({ elapsedMs, sports, mode }: { elapsedMs: number; sports: str
       await fetch("/api/leaderboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playerName: playerName.trim(), elapsedMs, sports, mode }),
+        body: JSON.stringify({ playerName: playerName.trim(), elapsedMs, sports, status }),
       });
       setSubmitted(true);
     } finally {
@@ -139,10 +151,16 @@ function EndScreen({ elapsedMs, sports, mode }: { elapsedMs: number; sports: str
     }
   }
 
-  const leaderboardHref = `/leaderboard?${new URLSearchParams({ sports: sports.join(","), mode }).toString()}`;
+  const leaderboardHref = `/leaderboard?${new URLSearchParams({ sports: sports.join(","), status }).toString()}`;
 
   return (
     <div className={styles.page}>
+      <div className={styles.topBar}>
+        <Link className={styles.homeLink} href="/">
+          ⌂ Home
+        </Link>
+      </div>
+
       <div className={styles.endCard}>
         <h1 className={styles.endTitle}>100 athletes named!</h1>
         <div className={`${styles.timer} ${styles.timerStopped}`}>{formatElapsed(elapsedMs)}</div>

@@ -14,12 +14,21 @@ export function isFuzzyMatch(a: string, b: string): boolean {
   return distance(a, b) <= Math.min(threshold(a), threshold(b)) && maxLen > 0;
 }
 
-/** Finds the first candidate whose normalizedName fuzzy-matches `normalizedQuery`, exact matches preferred. */
+/**
+ * Finds the best candidate whose normalizedName matches `normalizedQuery`, exact matches
+ * preferred. Single pass over `candidates` — pools can run into the tens of thousands
+ * (e.g. NFL's full history), so this avoids scanning twice.
+ */
 export function findFuzzyMatch<T extends { normalizedName: string }>(
   normalizedQuery: string,
   candidates: T[]
 ): T | undefined {
-  const exact = candidates.find((c) => c.normalizedName === normalizedQuery);
-  if (exact) return exact;
-  return candidates.find((c) => isFuzzyMatch(normalizedQuery, c.normalizedName));
+  let fuzzyMatch: T | undefined;
+  for (const candidate of candidates) {
+    if (candidate.normalizedName === normalizedQuery) return candidate;
+    if (!fuzzyMatch && isFuzzyMatch(normalizedQuery, candidate.normalizedName)) {
+      fuzzyMatch = candidate;
+    }
+  }
+  return fuzzyMatch;
 }
