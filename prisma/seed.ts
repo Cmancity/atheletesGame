@@ -155,6 +155,39 @@ async function seedNHLActive() {
   console.log(`[NHL] seeded ${count} active players across ${NHL_TEAMS.length} teams`);
 }
 
+// NHL's own stats REST API has full history back to 1917-18, but caps any single
+// query at 10,000 total rows. Scoping each query to one season sidesteps that —
+// a season has at most ~900 skaters / ~100 goalies, nowhere near the cap.
+async function seedNHLHistorical() {
+  let count = 0;
+  for (let startYear = 1917; startYear < CURRENT_YEAR; startYear++) {
+    const seasonId = `${startYear}${startYear + 1}`;
+    await sleep(300);
+    const skaters = await fetchJsonWithRetry<{ data?: { skaterFullName: string }[] }>(
+      `https://api.nhle.com/stats/rest/en/skater/summary?limit=1000&start=0&sort=playerId&cayenneExp=${encodeURIComponent(
+        `gameTypeId=2 and seasonId=${seasonId}`
+      )}`
+    ).catch(() => ({ data: [] }));
+
+    await sleep(300);
+    const goalies = await fetchJsonWithRetry<{ data?: { goalieFullName: string }[] }>(
+      `https://api.nhle.com/stats/rest/en/goalie/summary?limit=1000&start=0&sort=playerId&cayenneExp=${encodeURIComponent(
+        `gameTypeId=2 and seasonId=${seasonId}`
+      )}`
+    ).catch(() => ({ data: [] }));
+
+    for (const s of skaters.data ?? []) {
+      await upsertAthlete({ name: s.skaterFullName, sport: "NHL", isActive: false });
+      count++;
+    }
+    for (const g of goalies.data ?? []) {
+      await upsertAthlete({ name: g.goalieFullName, sport: "NHL", isActive: false });
+      count++;
+    }
+  }
+  console.log(`[NHL] seeded ${count} historical player-season rows (1917-${CURRENT_YEAR}) from the NHL stats API`);
+}
+
 // ---------------------------------------------------------------------------
 // NBA — balldontlie full player list (all-time) + TheSportsDB current rosters
 // (balldontlie's free tier has no active/retired flag, so active status comes
@@ -245,11 +278,18 @@ async function main() {
     ["MLB historical", seedMLBHistorical],
     ["MLB active", seedMLBActive],
     ["NHL active", seedNHLActive],
+    ["NHL historical", seedNHLHistorical],
     ["NBA historical", seedNBAHistorical],
     ["NBA active", seedNBAActive],
   ];
 
+  // SEED_ONLY=label1,label2 restricts a run to specific steps (handy for adding
+  // one new source without re-running the slow/rate-limited ones). Unset = all.
+  const only = process.env.SEED_ONLY?.split(",").map((s) => s.trim().toLowerCase());
+  const runCurated = !only || only.includes("curated");
+
   for (const [label, step] of steps) {
+    if (only && !only.includes(label.toLowerCase())) continue;
     try {
       await step();
     } catch (err) {
@@ -257,8 +297,10 @@ async function main() {
     }
   }
 
-  await seedCurated(CURRENT_STARS, true, "current-star");
-  await seedCurated(LEGENDS, false, "legend");
+  if (runCurated) {
+    await seedCurated(CURRENT_STARS, true, "current-star");
+    await seedCurated(LEGENDS, false, "legend");
+  }
 
   const totals = await prisma.athlete.groupBy({
     by: ["sport", "isActive"],
